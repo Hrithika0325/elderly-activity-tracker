@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elderly Activity Tracker</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #f5f5f5; color: #222; padding: 1.5rem; }
+.app { max-width: 640px; margin: auto; }
+.header { margin-bottom: 1.5rem; }
+.header h1 { font-size: 20px; font-weight: 500; }
+.header p { font-size: 14px; color: #666; margin-top: 4px; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+.metric { background: #efefef; border-radius: 8px; padding: 0.75rem 1rem; }
+.metric-label { font-size: 12px; color: #666; margin-bottom: 4px; }
+.metric-value { font-size: 22px; font-weight: 500; }
+.section { background: #fff; border: 0.5px solid #ddd; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+.section-title { font-size: 14px; font-weight: 500; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-group label { font-size: 12px; color: #666; }
+select, input[type="text"], input[type="time"] { width: 100%; padding: 7px 10px; font-size: 14px; border-radius: 8px; border: 0.5px solid #ccc; background: #fff; color: #222; font-family: Arial, sans-serif; }
+.btn { background: transparent; border: 0.5px solid #ccc; border-radius: 8px; padding: 8px 16px; font-size: 14px; color: #222; cursor: pointer; font-family: Arial, sans-serif; }
+.btn:hover { background: #f0f0f0; }
+.btn-primary { background: #1D9E75; border-color: #1D9E75; color: #fff; }
+.btn-primary:hover { background: #0F6E56; }
+.log-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid #eee; }
+.log-item:last-child { border-bottom: none; }
+.activity-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.log-info { flex: 1; }
+.log-name { font-size: 14px; font-weight: 500; }
+.log-meta { font-size: 12px; color: #666; margin-top: 2px; }
+.badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 8px; margin-left: 6px; }
+.badge-exercise { background: #E1F5EE; color: #085041; }
+.badge-social { background: #EEEDFE; color: #3C3489; }
+.badge-medication { background: #FAECE7; color: #712B13; }
+.badge-meals { background: #FAEEDA; color: #633806; }
+.badge-rest { background: #E6F1FB; color: #0C447C; }
+.empty { text-align: center; color: #999; font-size: 14px; padding: 1.5rem 0; }
+.mood-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.mood-btn { flex: 1; padding: 8px; font-size: 18px; border: 0.5px solid #ddd; border-radius: 8px; background: #fff; cursor: pointer; text-align: center; }
+.mood-btn.selected { border: 2px solid #1D9E75; background: #E1F5EE; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>❤️ Elderly Activity Tracker</h1>
+    <p>Monitor daily activities and wellbeing for elderly residents</p>
+  </div>
+  <div class="cards">
+    <div class="metric"><div class="metric-label">Today's activities</div><div class="metric-value" id="count">0</div></div>
+    <div class="metric"><div class="metric-label">Active minutes</div><div class="metric-value" id="mins">0</div></div>
+    <div class="metric"><div class="metric-label">Mood today</div><div class="metric-value" id="moodDisplay">—</div></div>
+  </div>
+  <div class="section">
+    <div class="section-title">➕ Log an activity</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Resident name</label>
+        <input type="text" id="residentName" placeholder="e.g. Mr Tan" />
+      </div>
+      <div class="form-group">
+        <label>Activity type</label>
+        <select id="activityType">
+          <option value="exercise">Exercise</option>
+          <option value="social">Social interaction</option>
+          <option value="medication">Medication</option>
+          <option value="meals">Meals</option>
+          <option value="rest">Rest / nap</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Time</label>
+        <input type="time" id="activityTime" />
+      </div>
+      <div class="form-group">
+        <label>Duration (minutes)</label>
+        <input type="text" id="duration" placeholder="e.g. 30" />
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>Mood</label>
+      <div class="mood-row">
+        <button class="mood-btn" data-mood="😊" onclick="selectMood(this)">😊</button>
+        <button class="mood-btn" data-mood="😐" onclick="selectMood(this)">😐</button>
+        <button class="mood-btn" data-mood="😔" onclick="selectMood(this)">😔</button>
+        <button class="mood-btn" data-mood="😴" onclick="selectMood(this)">😴</button>
+        <button class="mood-btn" data-mood="😄" onclick="selectMood(this)">😄</button>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="logActivity()">✔ Log activity</button>
+  </div>
+  <div class="section">
+    <div class="section-title">📋 Today's log</div>
+    <div id="logList"><div class="empty">No activities logged yet. Add one above.</div></div>
+  </div>
+</div>
+<script>
+const icons = { exercise:'🏃', social:'👥', medication:'💊', meals:'🍲', rest:'💤' };
+const colors = { exercise:'#E1F5EE', social:'#EEEDFE', medication:'#FAECE7', meals:'#FAEEDA', rest:'#E6F1FB' };
+const icolors = { exercise:'#085041', social:'#3C3489', medication:'#712B13', meals:'#633806', rest:'#0C447C' };
+let logs = [];
+let selectedMood = '';
+const now = new Date();
+document.getElementById('activityTime').value = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+function selectMood(btn) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedMood = btn.dataset.mood;
+}
+function logActivity() {
+  const name = document.getElementById('residentName').value.trim();
+  const type = document.getElementById('activityType').value;
+  const time = document.getElementById('activityTime').value;
+  const dur = parseInt(document.getElementById('duration').value) || 0;
+  if (!name) { alert('Please enter a resident name.'); return; }
+  logs.unshift({ name, type, time, dur, mood: selectedMood });
+  document.getElementById('residentName').value = '';
+  document.getElementById('duration').value = '';
+  selectedMood = '';
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  render();
+}
+function render() {
+  const totalMins = logs.reduce((s,l) => s + l.dur, 0);
+  const lastMood = logs.find(l => l.mood)?.mood || '—';
+  document.getElementById('count').textContent = logs.length;
+  document.getElementById('mins').textContent = totalMins;
+  document.getElementById('moodDisplay').textContent = lastMood;
+  const list = document.getElementById('logList');
+  if (!logs.length) { list.innerHTML = '<div class="empty">No activities logged yet. Add one above.</div>'; return; }
+  list.innerHTML = logs.map(l => `
+    <div class="log-item">
+      <div class="activity-icon" style="background:${colors[l.type]};">
+        <span style="color:${icolors[l.type]};">${icons[l.type]}</span>
+      </div>
+      <div class="log-info">
+        <div class="log-name">${l.name} <span class="badge badge-${l.type}">${l.type}</span>${l.mood ? ' ' + l.mood : ''}</div>
+        <div class="log-meta">${l.time}${l.dur ? ' · ' + l.dur + ' min' : ''}</div>
+      </div>
+    </div>`).join('');
+}
+</script>
+</body>
+</html>
